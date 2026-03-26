@@ -173,6 +173,50 @@
       font-size: 0.9rem;
     }
 
+    .result-note {
+      margin: 0 0 12px;
+      color: #334155;
+      font-size: 0.95rem;
+      line-height: 1.55;
+    }
+
+    .result-table-wrap {
+      overflow-x: auto;
+      border: 1px solid #d2dae5;
+      border-radius: 10px;
+      background: #ffffff;
+    }
+
+    .result-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 650px;
+      font-size: 0.92rem;
+    }
+
+    .result-table th,
+    .result-table td {
+      border-bottom: 1px solid #e2e8f0;
+      padding: 8px 10px;
+      text-align: left;
+    }
+
+    .result-table th {
+      background: #f8fafc;
+      font-weight: 700;
+    }
+
+    .result-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .section-row td {
+      font-style: italic;
+      font-weight: 600;
+      background: #f8fafc;
+      color: #0f172a;
+    }
+
     .loading,
     .error {
       padding: 10px 12px;
@@ -223,6 +267,97 @@
       <article class="card">
         <h2>Pipeline</h2>
         <img class="pipeline-img" src="pipeline.png" alt="ViInstruct construction pipeline" />
+      </article>
+
+      <article class="card">
+        <h2>Table V: Main Automatic Evaluation Results</h2>
+        <p class="result-note">
+          Lower is better for CER, WER, and Fail. Higher is better for UTMOS and adherence metrics.
+          Slot-average accuracy averages gender and age on the demographic set with accent on the accent set.
+          Demographic exact match is computed only on gender and age. Source audio is reported only for speech-quality metrics.
+          On the general subset, adherence for source audio is marked N/A because reference instructions are derived from
+          the annotation pipeline and are not an independent target.
+        </p>
+        <div class="result-table-wrap">
+          <table class="result-table" aria-label="Main automatic evaluation results">
+            <thead>
+              <tr>
+                <th>Metric</th>
+                <th>Source Audio</th>
+                <th>Parler-TTS</th>
+                <th>CapSpeech NAR</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="section-row">
+                <td>Speech Quality</td>
+                <td></td>
+                <td></td>
+                <td></td>
+              </tr>
+              <tr>
+                <td>CER (%) ↓</td>
+                <td>0.96</td>
+                <td>9.83</td>
+                <td>1.26</td>
+              </tr>
+              <tr>
+                <td>WER (%) ↓</td>
+                <td>2.15</td>
+                <td>13.78</td>
+                <td>2.60</td>
+              </tr>
+              <tr>
+                <td>UTMOS ↑</td>
+                <td>2.95</td>
+                <td>2.38</td>
+                <td>2.82</td>
+              </tr>
+              <tr>
+                <td>Fail. Rate (%) ↓</td>
+                <td>0.0</td>
+                <td>2.1</td>
+                <td>0.0</td>
+              </tr>
+              <tr class="section-row">
+                <td>Instruction Adherence</td>
+                <td></td>
+                <td></td>
+                <td></td>
+              </tr>
+              <tr>
+                <td>Gender Acc (%) ↑</td>
+                <td>N/A</td>
+                <td>73.2</td>
+                <td>98.2</td>
+              </tr>
+              <tr>
+                <td>Accent Acc (%) ↑</td>
+                <td>N/A</td>
+                <td>59.80</td>
+                <td>82.68</td>
+              </tr>
+              <tr>
+                <td>Age Acc (%) ↑</td>
+                <td>N/A</td>
+                <td>48.8</td>
+                <td>57.4</td>
+              </tr>
+              <tr>
+                <td>Slot Avg Acc (%) ↑</td>
+                <td>N/A</td>
+                <td>60.60</td>
+                <td>79.43</td>
+              </tr>
+              <tr>
+                <td>Demo. Exact Match (%) ↑</td>
+                <td>N/A</td>
+                <td>35.2</td>
+                <td>55.6</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </article>
 
       <article class="card">
