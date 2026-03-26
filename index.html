@@ -1,0 +1,371 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ViInstruct Demo Showcase</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --line: #dbe4ef;
+      --brand: #0f766e;
+      --brand-soft: #ccfbf1;
+      --accent: #f59e0b;
+      --shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Helvetica Neue", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 0% 0%, #dff6ff 0%, transparent 35%),
+        radial-gradient(circle at 100% 0%, #fff4db 0%, transparent 30%),
+        var(--bg);
+      line-height: 1.55;
+    }
+
+    .container {
+      width: min(1100px, 92vw);
+      margin: 0 auto;
+      padding: 28px 0 56px;
+    }
+
+    .hero {
+      background: linear-gradient(130deg, #0f766e 0%, #0ea5a4 45%, #14b8a6 100%);
+      color: #f8fafc;
+      border-radius: 22px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(1.25rem, 1.8vw + 0.9rem, 2rem);
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .hero p {
+      margin: 12px 0 0;
+      opacity: 0.95;
+      max-width: 920px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      margin-top: 18px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 1.15rem;
+    }
+
+    .pipeline-img {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      display: block;
+      background: #f8fafc;
+    }
+
+    .showcase-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: var(--brand-soft);
+      color: #115e59;
+    }
+
+    .samples-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .sample-card {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #f8fafc;
+      padding: 14px;
+    }
+
+    .sample-text {
+      margin: 0 0 12px;
+      font-size: 1.08rem;
+      font-style: italic;
+      color: #334155;
+    }
+
+    .sample-instruction {
+      margin: 0 0 12px;
+      color: #334155;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      background: #eef2f7;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .sample-panels {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .panel {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-align: center;
+      color: #0f172a;
+    }
+
+    audio {
+      width: 100%;
+      height: 36px;
+    }
+
+    .caption {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .loading,
+    .error {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      margin-bottom: 12px;
+    }
+
+    .loading {
+      background: #ecfeff;
+      border: 1px solid #bae6fd;
+      color: #0c4a6e;
+    }
+
+    .error {
+      background: #fff1f2;
+      border: 1px solid #fecdd3;
+      color: #9f1239;
+    }
+
+    @media (max-width: 760px) {
+      .container { padding-top: 18px; }
+      .hero, .card { padding: 16px; }
+      .sample-panels { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="hero">
+      <h1>ViInstruct: A Large-Scale Vietnamese Dataset for Instruction-Based Text-to-Speech Synthesis</h1>
+      <p>Demopage</p>
+    </section>
+
+    <section class="grid">
+      <article class="card">
+        <h2>Abstract</h2>
+        <p>
+          Instruction-based text-to-speech (TTS) enables natural-language control of speaking style without reference audio,
+          but a comparable resource has been unavailable for Vietnamese despite the language's tonal prosody and substantial
+          regional variation. This paper introduces <strong>ViInstruct</strong>, the first large-scale Vietnamese dataset for
+          instruction-based TTS, comprising approximately <strong>1,719 hours</strong> of speech and <strong>1,224,945</strong>
+          utterance-instruction pairs. ViInstruct establishes a practical foundation for instruction-following speech synthesis
+          research in Vietnamese, a low-resource tonal language.
+        </p>
+      </article>
+
+      <article class="card">
+        <h2>Pipeline</h2>
+        <img class="pipeline-img" src="pipeline.png" alt="ViInstruct construction pipeline" />
+      </article>
+
+      <article class="card">
+        <div class="showcase-head">
+          <h2 style="margin:0;">Showcase Samples</h2>
+          <span class="tag">Text + Instruction + 3 Audios</span>
+        </div>
+        <div id="status" class="loading">Loading first 5 samples from CSV...</div>
+        <div id="samples-body" class="samples-list"></div>
+        <p class="caption">
+          Source CSV: <code>demo_download_bundle/csv/demo_showcase_samples_sanitized.csv</code>.
+          Audio paths are normalized to local <code>demo_download_bundle/showcase/*</code> for GitHub Pages hosting.
+        </p>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    const csvPath = "demo_download_bundle/csv/demo_showcase_samples_sanitized.csv";
+
+    function basename(path) {
+      if (!path) return "";
+      return path.split("/").pop().split("\\").pop();
+    }
+
+    function csvToRows(text) {
+      const rows = [];
+      let current = "";
+      let row = [];
+      let inQuotes = false;
+
+      for (let i = 0; i < text.length; i++) {
+        const char = text[i];
+        const next = text[i + 1];
+
+        if (char === '"') {
+          if (inQuotes && next === '"') {
+            current += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (char === "," && !inQuotes) {
+          row.push(current);
+          current = "";
+        } else if ((char === "\n" || char === "\r") && !inQuotes) {
+          if (char === "\r" && next === "\n") i++;
+          row.push(current);
+          rows.push(row);
+          row = [];
+          current = "";
+        } else {
+          current += char;
+        }
+      }
+
+      if (current.length || row.length) {
+        row.push(current);
+        rows.push(row);
+      }
+
+      return rows;
+    }
+
+    function buildAudioCell(src) {
+      const safeSrc = src || "";
+      return `<audio controls preload="none" src="${safeSrc}"></audio>`;
+    }
+
+    function cleanText(value) {
+      if (!value) return "";
+      return value
+        .replace(/\s+/g, " ")
+        .replace(/^\s+|\s+$/g, "");
+    }
+
+    async function renderSamples() {
+      const statusEl = document.getElementById("status");
+      const tbody = document.getElementById("samples-body");
+
+      try {
+        const res = await fetch(csvPath);
+        if (!res.ok) throw new Error(`Cannot fetch CSV (${res.status})`);
+
+        const text = await res.text();
+        const rows = csvToRows(text);
+        if (rows.length < 2) throw new Error("CSV has no data rows");
+
+        const header = rows[0];
+        const dataRows = rows.slice(1).filter(r => r.length > 1).slice(0, 5);
+
+        const idx = {
+          transcript: header.indexOf("transcript"),
+          instruction: header.indexOf("instruction"),
+          cap: header.indexOf("capspeech_audio"),
+          par: header.indexOf("parlertts_audio"),
+          gt: header.indexOf("groundtruth_audio")
+        };
+
+        dataRows.forEach((r) => {
+          const transcript = cleanText(r[idx.transcript]);
+          const instruction = cleanText(r[idx.instruction]);
+
+          const capFile = basename(r[idx.cap]);
+          const parFile = basename(r[idx.par]);
+          const gtFile = basename(r[idx.gt]);
+
+          const gtSrc = `demo_download_bundle/showcase/groundtruth/${gtFile}`;
+          const capSrc = `demo_download_bundle/showcase/capspeech/${capFile}`;
+          const parSrc = `demo_download_bundle/showcase/parlertts/${parFile}`;
+
+          const card = document.createElement("article");
+          card.className = "sample-card";
+          card.innerHTML = `
+            <p class="sample-text">"${transcript}"</p>
+            <p class="sample-instruction">${instruction}</p>
+            <div class="sample-panels">
+              <section class="panel">
+                <h3 class="panel-title">Groundtruth</h3>
+                ${buildAudioCell(gtSrc)}
+              </section>
+              <section class="panel">
+                <h3 class="panel-title">ParlerTTS</h3>
+                ${buildAudioCell(parSrc)}
+              </section>
+              <section class="panel">
+                <h3 class="panel-title">CapSpeech</h3>
+                ${buildAudioCell(capSrc)}
+              </section>
+            </div>
+          `;
+          tbody.appendChild(card);
+        });
+
+        statusEl.textContent = "Loaded successfully.";
+        statusEl.className = "loading";
+      } catch (error) {
+        statusEl.textContent = `Failed to load showcase: ${error.message}`;
+        statusEl.className = "error";
+      }
+    }
+
+    renderSamples();
+  </script>
+</body>
+</html>

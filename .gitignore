@@ -1,0 +1,5 @@
+paper.tex
+*.csv
+*.zip
+*.gz
+!demo_download_bundle/csv/*_sanitized.csv
