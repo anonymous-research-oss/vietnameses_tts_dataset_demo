@@ -280,8 +280,9 @@
           Instruction-based text-to-speech (TTS) enables natural-language control of speaking style without reference audio,
           but a comparable resource has been unavailable for Vietnamese despite the language's tonal prosody and substantial
           regional variation. This paper introduces <strong>ViInstruct</strong>, the first large-scale Vietnamese dataset for
-          instruction-based TTS, comprising approximately <strong>1,719 hours</strong> of speech and <strong>1,224,945</strong>
-          utterance-instruction pairs. ViInstruct establishes a practical foundation for instruction-following speech synthesis
+          instruction-based TTS, comprising approximately <strong>1,718 hours</strong> of speech and <strong>1,224,945</strong>
+          utterance-instruction pairs. We also provide a standardized benchmark to support reproducible evaluation of
+          controllable Vietnamese TTS. ViInstruct establishes a practical foundation for instruction-following speech synthesis
           research in Vietnamese, a low-resource tonal language.
         </p>
       </article>
@@ -295,9 +296,8 @@
         <h2>Table V: Main Automatic Evaluation Results</h2>
         <p class="result-note">
           Lower is better for CER, WER, and Fail. Higher is better for UTMOS and adherence metrics.
-          Slot-average accuracy averages gender and age on the demographic set with accent on the accent set.
-          Demographic exact match is computed only on gender and age. Source audio is reported only for speech-quality metrics.
-          On the general subset, adherence for source audio is marked N/A because reference instructions are derived from
+          Categorical adherence is reported with macro-F1. Source audio is reported only for speech-quality metrics.
+          For Layer-2 adherence, source audio is marked N/A because reference instructions are derived from
           the annotation pipeline and are not an independent target.
         </p>
         <div class="result-table-wrap">
@@ -320,25 +320,25 @@
               <tr>
                 <td>CER (%) ↓</td>
                 <td>0.96</td>
-                <td>9.83</td>
-                <td>1.26</td>
+                <td>3.19</td>
+                <td>0.85</td>
               </tr>
               <tr>
                 <td>WER (%) ↓</td>
                 <td>2.15</td>
-                <td>13.78</td>
-                <td>2.60</td>
+                <td>4.80</td>
+                <td>1.55</td>
               </tr>
               <tr>
                 <td>UTMOS ↑</td>
                 <td>2.95</td>
-                <td>2.38</td>
-                <td>2.82</td>
+                <td>2.54</td>
+                <td>2.65</td>
               </tr>
               <tr>
                 <td>Fail. Rate (%) ↓</td>
                 <td>0.0</td>
-                <td>2.1</td>
+                <td>0.57</td>
                 <td>0.0</td>
               </tr>
               <tr class="section-row">
@@ -348,34 +348,34 @@
                 <td></td>
               </tr>
               <tr>
-                <td>Gender Acc (%) ↑</td>
+                <td>Gender F1 (%) ↑</td>
                 <td>N/A</td>
-                <td>73.2</td>
-                <td>98.2</td>
+                <td>84.83</td>
+                <td>100.00</td>
               </tr>
               <tr>
-                <td>Accent Acc (%) ↑</td>
+                <td>Age F1 (%) ↑</td>
                 <td>N/A</td>
-                <td>59.80</td>
-                <td>82.68</td>
+                <td>49.94</td>
+                <td>52.82</td>
               </tr>
               <tr>
-                <td>Age Acc (%) ↑</td>
+                <td>Accent F1@General (%) ↑</td>
                 <td>N/A</td>
-                <td>48.8</td>
-                <td>57.4</td>
+                <td>48.56</td>
+                <td>77.48</td>
               </tr>
               <tr>
-                <td>Slot Avg Acc (%) ↑</td>
+                <td>Accent F1@Accent Set (%) ↑</td>
                 <td>N/A</td>
-                <td>60.60</td>
-                <td>79.43</td>
+                <td>38.82</td>
+                <td>72.37</td>
               </tr>
               <tr>
-                <td>Demo. Exact Match (%) ↑</td>
+                <td>Bin Acc Avg (%) ↑</td>
                 <td>N/A</td>
-                <td>35.2</td>
-                <td>55.6</td>
+                <td>36.46</td>
+                <td>66.55</td>
               </tr>
             </tbody>
           </table>
