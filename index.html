@@ -113,6 +113,28 @@
       gap: 14px;
     }
 
+    .region-block {
+      margin-top: 16px;
+    }
+
+    .region-title {
+      margin: 0 0 10px;
+      font-size: 1rem;
+      color: #0f172a;
+    }
+
+    .region-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .province-meta {
+      margin: 0 0 10px;
+      color: #334155;
+      font-size: 0.92rem;
+    }
+
     .sample-card {
       border: 1px solid var(--line);
       border-radius: 12px;
@@ -365,18 +387,38 @@
           <h2 style="margin:0;">Showcase Samples</h2>
           <span class="tag">Text + Instruction + 3 Audios</span>
         </div>
-        <div id="status" class="loading">Loading first 5 samples from CSV...</div>
         <div id="samples-body" class="samples-list"></div>
-        <p class="caption">
-          Source CSV: <code>demo_download_bundle/csv/demo_showcase_samples_sanitized.csv</code>.
-          Audio paths are normalized to local <code>demo_download_bundle/showcase/*</code> for GitHub Pages hosting.
+      </article>
+
+      <article class="card">
+        <p class="result-note">
+          Since <strong>CapSpeech</strong> is the stronger baseline, the <strong>Flip</strong> and <strong>Province</strong>
+          demos focus on CapSpeech audio samples to better showcase instruction and accent adherence.
         </p>
+      </article>
+
+      <article class="card">
+        <div class="showcase-head">
+          <h2 style="margin:0;">Flip Demo</h2>
+          <span class="tag">Caption Diff Highlight</span>
+        </div>
+        <div id="flip-body" class="samples-list"></div>
+      </article>
+
+      <article class="card">
+        <div class="showcase-head">
+          <h2 style="margin:0;">Province Accent Demo</h2>
+          <span class="tag">Grouped by Bắc - Trung - Nam</span>
+        </div>
+        <div id="province-body" class="samples-list"></div>
       </article>
     </section>
   </main>
 
   <script>
     const csvPath = "demo_download_bundle/csv/demo_showcase_samples_sanitized.csv";
+    const flipCsvPath = "flip.csv";
+    const provinceCsvPath = "province.csv";
 
     function basename(path) {
       if (!path) return "";
@@ -434,8 +476,130 @@
         .replace(/^\s+|\s+$/g, "");
     }
 
+    function escapeHtml(value) {
+      return String(value || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function normalizeVietnamese(value) {
+      return cleanText(value)
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/đ/g, "d")
+        .replace(/[^a-z0-9\s.]/g, "")
+        .replace(/\s+/g, " ");
+    }
+
+    function getRegionFromProvince(province) {
+      const p = normalizeVietnamese(province);
+
+      const north = new Set([
+        "ha noi", "hai phong", "quang ninh", "bac giang", "bac ninh", "hai duong", "hung yen",
+        "ha nam", "nam dinh", "ninh binh", "thai binh", "vinh phuc", "phu tho", "thai nguyen",
+        "bac kan", "tuyen quang", "ha giang", "lao cai", "yen bai", "dien bien", "lai chau",
+        "son la", "hoa binh", "lang son", "cao bang"
+      ]);
+
+      const central = new Set([
+        "thanh hoa", "nghe an", "ha tinh", "quang binh", "quang tri", "thua thien hue", "hue",
+        "da nang", "quang nam", "quang ngai", "binh dinh", "phu yen", "khanh hoa", "ninh thuan",
+        "binh thuan", "kon tum", "gia lai", "dak lak", "dak nong", "lam dong"
+      ]);
+
+      if (north.has(p)) return "Bắc";
+      if (central.has(p)) return "Trung";
+      return "Nam";
+    }
+
+    function toComparableWord(value) {
+      return normalizeVietnamese(value).replace(/\./g, "").trim();
+    }
+
+    function getComparableTokens(text) {
+      return cleanText(text)
+        .split(/\s+/)
+        .map(toComparableWord)
+        .filter(Boolean);
+    }
+
+    function buildChangedMask(aTokens, bTokens) {
+      const m = aTokens.length;
+      const n = bTokens.length;
+      const dp = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
+
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          if (aTokens[i - 1] === bTokens[j - 1]) {
+            dp[i][j] = dp[i - 1][j - 1] + 1;
+          } else {
+            dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);
+          }
+        }
+      }
+
+      const matched = new Set();
+      let i = m;
+      let j = n;
+      while (i > 0 && j > 0) {
+        if (aTokens[i - 1] === bTokens[j - 1]) {
+          matched.add(i - 1);
+          i--;
+          j--;
+        } else if (dp[i - 1][j] >= dp[i][j - 1]) {
+          i--;
+        } else {
+          j--;
+        }
+      }
+
+      return aTokens.map((_, idx) => !matched.has(idx));
+    }
+
+    function highlightTokensByMask(caption, changedMask) {
+      const parts = String(caption || "").split(/(\s+)/);
+      let wordIndex = 0;
+      return parts.map((part) => {
+        if (/^\s+$/.test(part)) return part;
+        const comparable = toComparableWord(part);
+        if (!comparable) return escapeHtml(part);
+        const shouldBold = Boolean(changedMask[wordIndex]);
+        wordIndex++;
+        return shouldBold ? `<strong>${escapeHtml(part)}</strong>` : escapeHtml(part);
+      }).join("");
+    }
+
+    function highlightProvinceInCaption(caption, province) {
+      const rawCaption = String(caption || "");
+      const rawProvince = cleanText(province);
+      if (!rawCaption || !rawProvince) return escapeHtml(rawCaption);
+
+      const provinceWords = getComparableTokens(rawProvince);
+      if (!provinceWords.length) return escapeHtml(rawCaption);
+
+      const parts = rawCaption.split(/(\s+)/);
+      return parts.map((part) => {
+        if (/^\s+$/.test(part)) return part;
+        const comparable = toComparableWord(part);
+        if (!comparable) return escapeHtml(part);
+        return provinceWords.includes(comparable)
+          ? `<strong>${escapeHtml(part)}</strong>`
+          : escapeHtml(part);
+      }).join("");
+    }
+
+    function renderError(container, message) {
+      const box = document.createElement("div");
+      box.className = "error";
+      box.textContent = message;
+      container.prepend(box);
+    }
+
     async function renderSamples() {
-      const statusEl = document.getElementById("status");
       const tbody = document.getElementById("samples-body");
 
       try {
@@ -491,16 +655,162 @@
           `;
           tbody.appendChild(card);
         });
-
-        statusEl.textContent = "Loaded successfully.";
-        statusEl.className = "loading";
       } catch (error) {
-        statusEl.textContent = `Failed to load showcase: ${error.message}`;
-        statusEl.className = "error";
+        renderError(tbody, `Failed to load showcase: ${error.message}`);
+      }
+    }
+
+    async function renderProvinceSamples() {
+      const body = document.getElementById("province-body");
+
+      try {
+        const res = await fetch(provinceCsvPath);
+        if (!res.ok) throw new Error(`Cannot fetch province CSV (${res.status})`);
+
+        const text = await res.text();
+        const rows = csvToRows(text);
+        if (rows.length < 2) throw new Error("Province CSV has no data rows");
+
+        const header = rows[0].map(h => cleanText(h));
+        const idx = {
+          text: header.indexOf("text"),
+          caption: header.indexOf("caption"),
+          audio: header.indexOf("audio_path"),
+          province: header.indexOf("province")
+        };
+
+        if (Object.values(idx).some(i => i < 0)) {
+          throw new Error("Province CSV missing required columns: text, caption, audio_path, province");
+        }
+
+        const grouped = { "Bắc": [], "Trung": [], "Nam": [] };
+        rows.slice(1).forEach((r) => {
+          if (!r || r.length === 0) return;
+
+          const sample = {
+            text: cleanText(r[idx.text]),
+            caption: cleanText(r[idx.caption]),
+            audio: cleanText(r[idx.audio]),
+            province: cleanText(r[idx.province])
+          };
+
+          if (!sample.audio) return;
+          const region = getRegionFromProvince(sample.province);
+          grouped[region].push(sample);
+        });
+
+        ["Bắc", "Trung", "Nam"].forEach((regionName) => {
+          const block = document.createElement("section");
+          block.className = "region-block";
+
+          const title = document.createElement("h3");
+          title.className = "region-title";
+          title.textContent = `Miền ${regionName} (${grouped[regionName].length} mẫu)`;
+          block.appendChild(title);
+
+          const list = document.createElement("div");
+          list.className = "region-list";
+
+          grouped[regionName].forEach((sample) => {
+            const audioSrc = `audios/${basename(sample.audio)}`;
+            const card = document.createElement("article");
+            card.className = "sample-card";
+            card.innerHTML = `
+              <p class="sample-text">"${escapeHtml(sample.text)}"</p>
+              <p class="sample-instruction">${highlightProvinceInCaption(sample.caption, sample.province)}</p>
+              <p class="province-meta"><strong>Tỉnh/Thành:</strong> ${escapeHtml(sample.province)}</p>
+              ${buildAudioCell(audioSrc)}
+            `;
+            list.appendChild(card);
+          });
+
+          if (grouped[regionName].length === 0) {
+            const empty = document.createElement("p");
+            empty.className = "province-meta";
+            empty.textContent = "Chưa có sample cho miền này.";
+            list.appendChild(empty);
+          }
+
+          block.appendChild(list);
+          body.appendChild(block);
+        });
+      } catch (error) {
+        renderError(body, `Failed to load province demo: ${error.message}`);
+      }
+    }
+
+    async function renderFlipSamples() {
+      const body = document.getElementById("flip-body");
+
+      try {
+        const res = await fetch(flipCsvPath);
+        if (!res.ok) throw new Error(`Cannot fetch flip CSV (${res.status})`);
+
+        const text = await res.text();
+        const rows = csvToRows(text);
+        if (rows.length < 2) throw new Error("Flip CSV has no data rows");
+
+        const header = rows[0].map(h => cleanText(h));
+        const idx = {
+          text: header.indexOf("text"),
+          caption: header.indexOf("caption"),
+          audio: header.indexOf("audio_path")
+        };
+
+        if (Object.values(idx).some(i => i < 0)) {
+          throw new Error("Flip CSV missing required columns: text, caption, audio_path");
+        }
+
+        const groups = new Map();
+        rows.slice(1).forEach((r) => {
+          if (!r || r.length === 0) return;
+          const sample = {
+            text: cleanText(r[idx.text]),
+            caption: cleanText(r[idx.caption]),
+            audio: cleanText(r[idx.audio])
+          };
+          if (!sample.caption || !sample.audio) return;
+          const key = normalizeVietnamese(sample.text);
+          if (!groups.has(key)) groups.set(key, []);
+          groups.get(key).push(sample);
+        });
+
+        groups.forEach((samples) => {
+          const base = samples[0];
+          const baseTokens = getComparableTokens(base.caption);
+
+          samples.forEach((sample, sampleIndex) => {
+            const currTokens = getComparableTokens(sample.caption);
+            let mask = currTokens.map(() => false);
+
+            if (samples.length > 1) {
+              if (sampleIndex === 0) {
+                const altTokens = getComparableTokens(samples[1].caption);
+                mask = buildChangedMask(currTokens, altTokens);
+              } else {
+                mask = buildChangedMask(currTokens, baseTokens);
+              }
+            }
+
+            const audioSrc = `audios/${basename(sample.audio)}`;
+            const card = document.createElement("article");
+            card.className = "sample-card";
+            card.innerHTML = `
+              <p class="sample-text">"${escapeHtml(sample.text)}"</p>
+              <p class="sample-instruction">${highlightTokensByMask(sample.caption, mask)}</p>
+              ${buildAudioCell(audioSrc)}
+            `;
+            body.appendChild(card);
+          });
+        });
+      } catch (error) {
+        renderError(body, `Failed to load flip demo: ${error.message}`);
       }
     }
 
     renderSamples();
+    renderFlipSamples();
+    renderProvinceSamples();
   </script>
 </body>
 </html>

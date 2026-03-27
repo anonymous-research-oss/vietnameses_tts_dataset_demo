@@ -3,3 +3,5 @@ paper.tex
 *.zip
 *.gz
 !demo_download_bundle/csv/*_sanitized.csv
+!province.csv
+!flip.csv
